@@ -126,6 +126,7 @@ describe('PostHog analytics', () => {
       'phc_test',
       expect.objectContaining({
         api_host: 'https://posthog.test',
+        ui_host: 'https://eu.posthog.com',
         autocapture: false,
         capture_pageview: true,
         capture_pageleave: true,

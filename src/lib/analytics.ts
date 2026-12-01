@@ -45,6 +45,8 @@ const client =
         .then(([{ default: posthog }]) => {
           posthog.init(key, {
             api_host: host,
+            // The host may be our reverse proxy, so links back to PostHog need the app URL.
+            ui_host: 'https://eu.posthog.com',
             advanced_disable_flags: true,
             disable_external_dependency_loading: true,
             autocapture: false,
