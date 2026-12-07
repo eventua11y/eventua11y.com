@@ -42,7 +42,7 @@ jobs:
         with:
           name: freshness-snapshot
           path: ${{ runner.temp }}/freshness
-      - uses: github/gh-aw/actions/setup@399a445fe2d8926c616b54b1b82a16b5b2be4445
+      - uses: github/gh-aw/actions/setup@6f07959bbeab37750e2a2f64e660a4277f95448f
       - name: Validate and publish report
         id: publish
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
