@@ -20,7 +20,6 @@ html[data-theme='dark'] {
 
   /* Align WA's surface color with the project's dark background */
   --wa-color-surface-default: var(--p-color-black);
-  /* Drawers and popups, which default to WA's blue-tinted grey */
   --wa-color-surface-raised: var(--p-color-grey-950);
 
   /* Align WA's border color with the project's border token */
