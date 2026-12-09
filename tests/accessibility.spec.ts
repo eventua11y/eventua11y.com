@@ -593,18 +593,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
         window.localStorage.setItem('theme', theme);
       }, colorScheme);
 
-      await page.goto('/events/all-things-open-2026');
+      // A static page, and a button made here, so no CMS content is needed
+      await page.goto('/accessibility');
       await expect(page.locator('html')).toHaveAttribute(
         'data-theme',
         colorScheme
       );
 
-      const button = page.locator('.event-detail-sidebar__website-button');
-      await button.waitFor({ state: 'attached' });
-
-      const { background, primary } = await button.evaluate(async (el) => {
+      const { background, primary } = await page.evaluate(async () => {
         await customElements.whenDefined('wa-button');
-        const base = el.shadowRoot?.querySelector('[part~="base"]');
+        const button = document.createElement('wa-button');
+        button.setAttribute('variant', 'brand');
+        button.textContent = 'Brand';
+        document.body.append(button);
+        await (button as HTMLElement & { updateComplete: Promise<unknown> })
+          .updateComplete;
+        const base = button.shadowRoot?.querySelector('[part~="base"]');
         if (!base) throw new Error('Brand button has no base part');
         return {
           background: getComputedStyle(base).backgroundColor,
