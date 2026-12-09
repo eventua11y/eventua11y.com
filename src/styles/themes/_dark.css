@@ -25,11 +25,12 @@ html[data-theme='dark'] {
 
   /* Our purple scale is darker than WA's at the same steps, so WA's dark
      pairings fail contrast. Use lighter steps where they do (all >= 4.5:1
-     for text, >= 3:1 for borders and checked controls on black). */
+     for text, >= 3:1 for borders and checked controls on black). The loud
+     fill covers buttons, switches and radios, so they stay one purple. */
+  --wa-color-brand-fill-loud: var(--p-color-purple-400);
   --wa-color-brand-on-quiet: var(--p-color-purple-300);
   --wa-color-brand-on-normal: var(--p-color-purple-200);
   --wa-color-brand-border-loud: var(--p-color-purple-300);
-  --wa-form-control-activated-color: var(--p-color-purple-400);
 
   /* Body */
   --c-body-color-bg: var(--s-color-bg);

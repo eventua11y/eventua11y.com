@@ -583,8 +583,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Web Awesome's brand tokens are mapped onto our purple in the theme
     // files. If that mapping stops applying (a WA token rename, import
-    // order), buttons quietly fall back to WA's purple and axe still passes.
-    test(`brand buttons use the primary brand color in ${colorScheme} mode`, async ({
+    // order), controls quietly fall back to WA's purple and axe still passes.
+    // Dark mode uses a lighter step so checked controls keep 3:1 on black.
+    test(`brand buttons and switches use our purple in ${colorScheme} mode`, async ({
       context,
       page,
     }) => {
@@ -593,31 +594,43 @@ for (const colorScheme of ['light', 'dark'] as const) {
         window.localStorage.setItem('theme', theme);
       }, colorScheme);
 
-      // A static page, and a button made here, so no CMS content is needed
+      // A static page, and controls made here, so no CMS content is needed
       await page.goto('/accessibility');
       await expect(page.locator('html')).toHaveAttribute(
         'data-theme',
         colorScheme
       );
 
-      const { background, primary } = await page.evaluate(async () => {
+      const token =
+        colorScheme === 'dark'
+          ? '--p-color-purple-400'
+          : '--p-color-purple-500';
+      const { button, track, expected } = await page.evaluate(async (token) => {
         await customElements.whenDefined('wa-button');
-        const button = document.createElement('wa-button');
-        button.setAttribute('variant', 'brand');
-        button.textContent = 'Brand';
-        document.body.append(button);
-        await (button as HTMLElement & { updateComplete: Promise<unknown> })
-          .updateComplete;
-        const base = button.shadowRoot?.querySelector('[part~="base"]');
-        if (!base) throw new Error('Brand button has no base part');
+        await customElements.whenDefined('wa-switch');
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML =
+          '<wa-button variant="brand">Brand</wa-button>' +
+          '<wa-switch checked>Switch</wa-switch>';
+        document.body.append(wrapper);
+        type Lit = Element & { updateComplete: Promise<unknown> };
+        const background = async (tag: string, part: string) => {
+          const el = wrapper.querySelector(tag) as Lit;
+          await el.updateComplete;
+          const node = el.shadowRoot?.querySelector(`[part~="${part}"]`);
+          if (!node) throw new Error(`${tag} has no ${part} part`);
+          return getComputedStyle(node).backgroundColor;
+        };
         return {
-          background: getComputedStyle(base).backgroundColor,
-          primary: getComputedStyle(document.documentElement)
-            .getPropertyValue('--s-color-primary')
+          button: await background('wa-button', 'base'),
+          track: await background('wa-switch', 'control'),
+          expected: getComputedStyle(document.documentElement)
+            .getPropertyValue(token)
             .trim(),
         };
-      });
-      expect(parseColor(background)).toEqual(parseColor(primary));
+      }, token);
+      expect(parseColor(button)).toEqual(parseColor(expected));
+      expect(parseColor(track)).toEqual(parseColor(expected));
     });
   });
 }
