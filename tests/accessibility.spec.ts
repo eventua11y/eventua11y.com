@@ -580,5 +580,52 @@ for (const colorScheme of ['light', 'dark'] as const) {
         `Theme selector icon hover contrast ratio is ${hoverRatio.toFixed(2)}:1 (${hoverFgColor} on ${bgColor}), expected at least 3:1`
       ).toBeGreaterThanOrEqual(3);
     });
+
+    // Web Awesome's brand tokens are mapped onto our purple in the theme
+    // files. If that mapping stops applying (a WA token rename, import
+    // order), controls quietly fall back to WA's purple and axe still passes.
+    test(`brand buttons and switches use our purple in ${colorScheme} mode`, async ({
+      context,
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await context.addInitScript((theme: string) => {
+        window.localStorage.setItem('theme', theme);
+      }, colorScheme);
+
+      // A static page, and controls made here, so no CMS content is needed
+      await page.goto('/accessibility');
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-theme',
+        colorScheme
+      );
+
+      const { button, track, expected } = await page.evaluate(async () => {
+        await customElements.whenDefined('wa-button');
+        await customElements.whenDefined('wa-switch');
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML =
+          '<wa-button variant="brand">Brand</wa-button>' +
+          '<wa-switch checked>Switch</wa-switch>';
+        document.body.append(wrapper);
+        type Lit = Element & { updateComplete: Promise<unknown> };
+        const background = async (tag: string, part: string) => {
+          const el = wrapper.querySelector(tag) as Lit;
+          await el.updateComplete;
+          const node = el.shadowRoot?.querySelector(`[part~="${part}"]`);
+          if (!node) throw new Error(`${tag} has no ${part} part`);
+          return getComputedStyle(node).backgroundColor;
+        };
+        return {
+          button: await background('wa-button', 'base'),
+          track: await background('wa-switch', 'control'),
+          expected: getComputedStyle(document.documentElement)
+            .getPropertyValue('--s-color-primary')
+            .trim(),
+        };
+      });
+      expect(parseColor(button)).toEqual(parseColor(expected));
+      expect(parseColor(track)).toEqual(parseColor(expected));
+    });
   });
 }

@@ -3,7 +3,8 @@ html[data-theme='dark'] {
   --s-color-on-background: var(--p-color-grey-200);
   --s-color-surface: var(--p-color-grey-900);
   --s-color-on-surface: var(--p-color-grey-200);
-  --s-color-primary: var(--p-color-purple-500);
+  /* Lighter than light mode's 500, which is only 2.21:1 on black */
+  --s-color-primary: var(--p-color-purple-400);
   --s-color-on-primary: var(--p-color-white);
 
   /* Colors */
@@ -23,6 +24,15 @@ html[data-theme='dark'] {
   /* Align WA's border color with the project's border token */
   --wa-color-surface-border: var(--s-color-border);
 
+  /* Our purple scale is darker than WA's at the same steps, so WA's dark
+     pairings fail contrast. Use lighter steps where they do (all >= 4.5:1
+     for text, >= 3:1 for borders and checked controls on black). The loud
+     fill covers buttons, switches and radios, so they stay one purple. */
+  --wa-color-brand-fill-loud: var(--s-color-primary);
+  --wa-color-brand-on-quiet: var(--p-color-purple-300);
+  --wa-color-brand-on-normal: var(--p-color-purple-200);
+  --wa-color-brand-border-loud: var(--p-color-purple-300);
+
   /* Body */
   --c-body-color-bg: var(--s-color-bg);
   --c-body-color-fg: var(--s-color-fg);
@@ -38,7 +48,7 @@ html[data-theme='dark'] {
   --c-masthead-focus-ring-color: var(--p-color-white);
 
   /* Navigation */
-  --c-nav-active-bg: var(--p-color-purple-500);
+  --c-nav-active-bg: var(--s-color-primary);
   --c-nav-active-fg: var(--p-color-white);
   --c-nav-hover-bg: var(--p-color-grey-900);
   --c-nav-hover-fg: var(--c-nav-active-fg);
