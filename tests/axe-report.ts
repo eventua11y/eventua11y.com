@@ -1,7 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from '@playwright/test';
-import type { AxeResults } from 'axe-core';
+import type AxeBuilder from '@axe-core/playwright';
+
+type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>;
 
 const scansPerTest = new Map<string, number>();
 
