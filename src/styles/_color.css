@@ -29,5 +29,6 @@
   --p-color-grey-700: rgba(46, 46, 46, var(--text-opacity));
   --p-color-grey-800: rgba(37, 37, 37, var(--text-opacity));
   --p-color-grey-900: rgba(28, 28, 28, var(--text-opacity));
+  --p-color-grey-950: rgba(23, 23, 23, var(--text-opacity));
   --p-color-black: rgba(18, 18, 18, var(--text-opacity));
 }
