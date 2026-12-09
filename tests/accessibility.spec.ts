@@ -580,5 +580,40 @@ for (const colorScheme of ['light', 'dark'] as const) {
         `Theme selector icon hover contrast ratio is ${hoverRatio.toFixed(2)}:1 (${hoverFgColor} on ${bgColor}), expected at least 3:1`
       ).toBeGreaterThanOrEqual(3);
     });
+
+    // Web Awesome's brand tokens are mapped onto our purple in the theme
+    // files. If that mapping stops applying (a WA token rename, import
+    // order), buttons quietly fall back to WA's purple and axe still passes.
+    test(`brand buttons use the primary brand color in ${colorScheme} mode`, async ({
+      context,
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await context.addInitScript((theme: string) => {
+        window.localStorage.setItem('theme', theme);
+      }, colorScheme);
+
+      await page.goto('/events/all-things-open-2026');
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-theme',
+        colorScheme
+      );
+
+      const button = page.locator('.event-detail-sidebar__website-button');
+      await button.waitFor({ state: 'attached' });
+
+      const { background, primary } = await button.evaluate(async (el) => {
+        await customElements.whenDefined('wa-button');
+        const base = el.shadowRoot?.querySelector('[part~="base"]');
+        if (!base) throw new Error('Brand button has no base part');
+        return {
+          background: getComputedStyle(base).backgroundColor,
+          primary: getComputedStyle(document.documentElement)
+            .getPropertyValue('--s-color-primary')
+            .trim(),
+        };
+      });
+      expect(parseColor(background)).toEqual(parseColor(primary));
+    });
   });
 }

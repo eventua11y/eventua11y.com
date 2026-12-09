@@ -23,6 +23,14 @@ html[data-theme='dark'] {
   /* Align WA's border color with the project's border token */
   --wa-color-surface-border: var(--s-color-border);
 
+  /* Our purple scale is darker than WA's at the same steps, so WA's dark
+     pairings fail contrast. Use lighter steps where they do (all >= 4.5:1
+     for text, >= 3:1 for borders and checked controls on black). */
+  --wa-color-brand-on-quiet: var(--p-color-purple-300);
+  --wa-color-brand-on-normal: var(--p-color-purple-200);
+  --wa-color-brand-border-loud: var(--p-color-purple-300);
+  --wa-form-control-activated-color: var(--p-color-purple-400);
+
   /* Body */
   --c-body-color-bg: var(--s-color-bg);
   --c-body-color-fg: var(--s-color-fg);

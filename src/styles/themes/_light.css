@@ -20,6 +20,24 @@
   /* Align WA's border color with the project's border token */
   --wa-color-surface-border: var(--s-color-border);
 
+  /* Map WA's brand ramp onto our purple scale, as WA recommends for custom
+     brand colours (its .wa-brand-* classes only offer WA's own hues).
+     Unlayered, so it beats WA's layered tokens in both modes. Dark-mode
+     contrast fixes are in _dark.css. */
+  --wa-color-brand-95: var(--p-color-purple-50);
+  --wa-color-brand-90: var(--p-color-purple-100);
+  --wa-color-brand-80: var(--p-color-purple-200);
+  --wa-color-brand-70: var(--p-color-purple-300);
+  --wa-color-brand-60: var(--p-color-purple-400);
+  --wa-color-brand-50: var(--p-color-purple-500);
+  --wa-color-brand-40: var(--p-color-purple-600);
+  --wa-color-brand-30: var(--p-color-purple-700);
+  --wa-color-brand-20: var(--p-color-purple-800);
+  --wa-color-brand-10: var(--p-color-purple-900);
+  --wa-color-brand-05: var(--p-color-purple-950);
+  --wa-color-brand: var(--p-color-purple-500);
+  --wa-color-brand-on: var(--p-color-white);
+
   /* Body */
   --c-body-color-bg: var(--s-color-bg);
   --c-body-color-fg: var(--s-color-fg);
