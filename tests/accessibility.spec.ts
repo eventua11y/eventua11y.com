@@ -584,7 +584,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // Web Awesome's brand tokens are mapped onto our purple in the theme
     // files. If that mapping stops applying (a WA token rename, import
     // order), controls quietly fall back to WA's purple and axe still passes.
-    // Dark mode uses a lighter step so checked controls keep 3:1 on black.
     test(`brand buttons and switches use our purple in ${colorScheme} mode`, async ({
       context,
       page,
@@ -601,11 +600,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         colorScheme
       );
 
-      const token =
-        colorScheme === 'dark'
-          ? '--p-color-purple-400'
-          : '--p-color-purple-500';
-      const { button, track, expected } = await page.evaluate(async (token) => {
+      const { button, track, expected } = await page.evaluate(async () => {
         await customElements.whenDefined('wa-button');
         await customElements.whenDefined('wa-switch');
         const wrapper = document.createElement('div');
@@ -625,10 +620,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
           button: await background('wa-button', 'base'),
           track: await background('wa-switch', 'control'),
           expected: getComputedStyle(document.documentElement)
-            .getPropertyValue(token)
+            .getPropertyValue('--s-color-primary')
             .trim(),
         };
-      }, token);
+      });
       expect(parseColor(button)).toEqual(parseColor(expected));
       expect(parseColor(track)).toEqual(parseColor(expected));
     });
