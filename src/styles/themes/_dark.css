@@ -20,6 +20,7 @@ html[data-theme='dark'] {
 
   /* Align WA's surface color with the project's dark background */
   --wa-color-surface-default: var(--p-color-black);
+  --wa-color-surface-raised: var(--p-color-grey-950);
 
   /* Align WA's border color with the project's border token */
   --wa-color-surface-border: var(--s-color-border);
@@ -54,7 +55,7 @@ html[data-theme='dark'] {
   --c-nav-hover-fg: var(--c-nav-active-fg);
 
   /* Footer */
-  --c-footer-color-bg: var(--p-color-purple-950);
+  --c-footer-color-bg: var(--p-color-grey-950);
   --c-footer-logo-color: var(--p-color-grey-200);
   --c-footer-color-muted-fg: var(--p-color-grey-400);
   --c-footer-color-link: var(--s-color-primary);
