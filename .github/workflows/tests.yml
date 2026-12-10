@@ -178,8 +178,8 @@ jobs:
           http_code=$(curl -s -o response.txt -w "%{http_code}" -X POST https://api.ablebase.org/connector/test-activity \
             -H "Authorization: Bearer $ABLEBASE_KEY" \
             -H "Content-Type: application/json" \
-            -d "$payload")
-          cat response.txt
+            -d "$payload") || true
+          cat response.txt 2>/dev/null || true
 
           # Warn rather than fail, so an Ablebase outage doesn't block merges.
           # curl reports 000 when it can't connect at all.
