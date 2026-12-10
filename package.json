@@ -57,7 +57,7 @@
     "@portabletext/types": "^4.0.2",
     "@posthog/cli": "^0.20.1",
     "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "astro": "^7.4.12",
     "autoprefixer": "^10.7.0",
     "concurrently": "^10.0.6",
