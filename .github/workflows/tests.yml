@@ -151,7 +151,7 @@ jobs:
 
           # One finding per rule and element. axe tags like wcag143 become
           # "1.4.3"; rules with no WCAG tag get no wcag field.
-          findings=$(jq -s '[.[] | .url as $url | .violations[] | . as $v | .targets[] | {
+          jq -s '[.[] | .url as $url | .violations[] | . as $v | .targets[] | {
               title: $v.help,
               ruleId: $v.id,
               severity: ({critical: "high", serious: "high", moderate: "medium", minor: "low"}[$v.impact] // "medium"),
@@ -159,9 +159,10 @@ jobs:
               selector: .,
               sourceUrl: $url
             } | with_entries(select(.value != null))]
-            | unique_by([.ruleId, .selector, .sourceUrl]) | .[:1000]' test-results/axe/*.json)
+            | unique_by([.ruleId, .selector, .sourceUrl]) | .[:1000]' test-results/axe/*.json > findings.json
 
-          payload=$(jq -n \
+          # Files rather than arguments, which Linux caps at 128 KiB each.
+          jq -n \
             --arg target "$DEPLOY_URL" \
             --arg externalUrl "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}" \
             --arg idempotencyKey "${{ github.run_id }}-${{ github.run_attempt }}" \
@@ -172,13 +173,13 @@ jobs:
             --arg environment "deploy-preview-$PR_NUMBER" \
             --argjson runNumber ${{ github.run_number }} \
             --argjson runAttempt ${{ github.run_attempt }} \
-            --argjson findings "$findings" \
-            '{productRef: "eventua11ycom", type: "automated_scan", tool: "playwright-axe", target: $target, externalUrl: $externalUrl, idempotencyKey: $idempotencyKey, context: {trigger: "pull_request", ref: $ref, commitSha: $commitSha, prNumber: $prNumber, prUrl: $prUrl, environment: $environment, runNumber: $runNumber, runAttempt: $runAttempt}, findings: $findings}')
+            --slurpfile findings findings.json \
+            '{productRef: "eventua11ycom", type: "automated_scan", tool: "playwright-axe", target: $target, externalUrl: $externalUrl, idempotencyKey: $idempotencyKey, context: {trigger: "pull_request", ref: $ref, commitSha: $commitSha, prNumber: $prNumber, prUrl: $prUrl, environment: $environment, runNumber: $runNumber, runAttempt: $runAttempt}, findings: $findings[0]}' > payload.json
 
-          http_code=$(curl -s -o response.txt -w "%{http_code}" -X POST https://api.ablebase.org/connector/test-activity \
+          http_code=$(curl -s --connect-timeout 10 --max-time 60 -o response.txt -w "%{http_code}" -X POST https://api.ablebase.org/connector/test-activity \
             -H "Authorization: Bearer $ABLEBASE_KEY" \
             -H "Content-Type: application/json" \
-            -d "$payload") || true
+            --data-binary @payload.json) || true
           cat response.txt 2>/dev/null || true
 
           # Warn rather than fail, so an Ablebase outage doesn't block merges.
