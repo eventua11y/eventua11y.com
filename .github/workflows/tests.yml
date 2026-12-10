@@ -131,6 +131,63 @@ jobs:
           # that causes false-positive axe-core ARIA violations (#549)
           PLAYWRIGHT_TEST_BASE_URL: ${{ steps.netlify.outputs.url }}?ntl-drawer-state=hidden
 
+      # Naming the pull request lets Ablebase link this run to the change it
+      # tracks for the PR, so the change no longer shows as untested.
+      - name: Report accessibility scans to Ablebase
+        if: always() && hashFiles('test-results/axe/*.json') != ''
+        env:
+          ABLEBASE_KEY: ${{ secrets.ABLEBASE_INGEST_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEPLOY_URL: ${{ steps.netlify.outputs.url }}
+        run: |
+          # Secrets aren't available to fork PRs
+          if [ -z "$ABLEBASE_KEY" ]; then
+            echo "No Ablebase key; skipping."
+            exit 0
+          fi
+
+          # One finding per rule and element. axe tags like wcag143 become
+          # "1.4.3"; rules with no WCAG tag get no wcag field.
+          jq -s '[.[] | .url as $url | .violations[] | . as $v | .targets[] | {
+              title: $v.help,
+              ruleId: $v.id,
+              severity: ({critical: "high", serious: "high", moderate: "medium", minor: "low"}[$v.impact] // "medium"),
+              wcag: ([$v.tags[] | select(test("^wcag[0-9]{3,}$")) | ltrimstr("wcag") | "\(.[0:1]).\(.[1:2]).\(.[2:])"] | if length == 0 then null else . end),
+              selector: .,
+              sourceUrl: $url
+            } | with_entries(select(.value != null))]
+            | unique_by([.ruleId, .selector, .sourceUrl]) | .[:1000]' test-results/axe/*.json > findings.json
+
+          # Files rather than arguments, which Linux caps at 128 KiB each.
+          jq -n \
+            --arg target "$DEPLOY_URL" \
+            --arg externalUrl "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}" \
+            --arg idempotencyKey "${{ github.run_id }}-${{ github.run_attempt }}" \
+            --arg ref "$HEAD_REF" \
+            --arg commitSha "$HEAD_SHA" \
+            --argjson prNumber "$PR_NUMBER" \
+            --arg prUrl "$PR_URL" \
+            --arg environment "deploy-preview-$PR_NUMBER" \
+            --argjson runNumber ${{ github.run_number }} \
+            --argjson runAttempt ${{ github.run_attempt }} \
+            --slurpfile findings findings.json \
+            '{productRef: "eventua11ycom", type: "automated_scan", tool: "playwright-axe", target: $target, externalUrl: $externalUrl, idempotencyKey: $idempotencyKey, context: {trigger: "pull_request", ref: $ref, commitSha: $commitSha, prNumber: $prNumber, prUrl: $prUrl, environment: $environment, runNumber: $runNumber, runAttempt: $runAttempt}, findings: $findings[0]}' > payload.json
+
+          http_code=$(curl -s --connect-timeout 10 --max-time 60 -o response.txt -w "%{http_code}" -X POST https://api.ablebase.org/connector/test-activity \
+            -H "Authorization: Bearer $ABLEBASE_KEY" \
+            -H "Content-Type: application/json" \
+            --data-binary @payload.json) || true
+          cat response.txt 2>/dev/null || true
+
+          # Warn rather than fail, so an Ablebase outage doesn't block merges.
+          # curl reports 000 when it can't connect at all.
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "::warning::Ablebase report failed with HTTP $http_code"
+          fi
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { saveAxeResults } from './axe-report';
 
 /**
  * E2E tests for individual event detail pages (/events/[slug]).
@@ -16,6 +17,7 @@ async function runAxeScan(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+  saveAxeResults(results);
   return results;
 }
 

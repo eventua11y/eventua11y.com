@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { saveAxeResults } from './axe-report';
 
 /**
  * Accessibility tests for all pages.
@@ -18,6 +19,7 @@ async function runAxeScan(page: Page) {
     .exclude('iframe')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+  saveAxeResults(results);
   return results;
 }
 
