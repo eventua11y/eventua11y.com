@@ -23,6 +23,12 @@ const cacheableRoutes = [
     route: '/events/[slug]',
     locals: { eventDetailLoaded: true },
   },
+  { path: '/topics', route: '/topics', locals: { topicPageLoaded: true } },
+  {
+    path: '/topics/example',
+    route: '/topics/[slug]',
+    locals: { topicPageLoaded: true },
+  },
 ];
 
 beforeEach(() => {
@@ -119,6 +125,33 @@ describe('Event detail CDN cache eligibility', () => {
         if (loaded) context.locals.eventDetailLoaded = true;
         if (queueCookie) context.cookies.set('test', 'value');
         return new Response(null, { status, headers });
+      });
+
+      expect(response.headers.get('Netlify-CDN-Cache-Control')).toBe(
+        cacheable ? 'public, s-maxage=60' : null
+      );
+    }
+  );
+});
+
+describe('Topic page CDN cache eligibility', () => {
+  it.each([
+    { scenario: 'the topics index', path: '/topics', cacheable: true },
+    { scenario: 'a topic detail page', cacheable: true },
+    { scenario: 'a trailing slash', path: '/topics/example/', cacheable: true },
+    { scenario: 'no successful lookup', loaded: false },
+    { scenario: 'a nested path', path: '/topics/example/nested' },
+    { scenario: 'an event detail page', path: '/events/example' },
+  ])(
+    'handles $scenario',
+    async ({ cacheable, loaded = true, path = '/topics/example' }) => {
+      const { onRequest } = await import('./middleware');
+      const request = new Request(`https://example.test${path}`);
+      const context = createContext({ request, defaultLocale: '' });
+
+      const response = await onRequest(context, async () => {
+        if (loaded) context.locals.topicPageLoaded = true;
+        return new Response(null, { headers: { 'Content-Type': 'text/html' } });
       });
 
       expect(response.headers.get('Netlify-CDN-Cache-Control')).toBe(
