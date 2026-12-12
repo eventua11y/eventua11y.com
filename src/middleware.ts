@@ -65,8 +65,11 @@ export const onRequest = (async (context, next) => {
     const isLoadedList =
       context.locals?.staticEventListLoaded &&
       ['/', '/past-events', '/past-events/'].includes(context.url.pathname);
+    const isLoadedTopic =
+      context.locals?.topicPageLoaded &&
+      /^\/topics(\/[^/]+)?\/?$/.test(context.url.pathname);
     if (
-      (isLoadedDetail || isLoadedList) &&
+      (isLoadedDetail || isLoadedList || isLoadedTopic) &&
       context.request.method === 'GET' &&
       response.status === 200 &&
       response.headers.get('Content-Type')?.split(';')[0] === 'text/html' &&

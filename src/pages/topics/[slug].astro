@@ -27,6 +27,7 @@ if (!topic) {
   return Astro.rewrite('/not-found');
 }
 
+Astro.locals.topicPageLoaded = true;
 Astro.response.headers.set(
   'Cache-Control',
   'private, max-age=300, stale-while-revalidate=60'
