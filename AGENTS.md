@@ -8,7 +8,7 @@ At the start of a session, run `npx chocks context` and use its feature tree as 
 
 ## Agent Team
 
-Agent instruction files live in `.agents/` (platform-agnostic). Platform-specific configs live in `.opencode/agents/` and reference the `.agents/` files. Skills are in `.agents/skills/` (installed from [mattobee/skills](https://github.com/mattobee/skills)) and `.opencode/skills/` (project-specific).
+Agent instruction files live in `.agents/` (platform-agnostic). Skills are in `.agents/skills/`: some are installed from [mattobee/skills](https://github.com/mattobee/skills), and `reviewing-web-awesome`, `writing-a11y-tests` and `writing-tests` are specific to this project.
 
 ### Team overview
 
@@ -140,7 +140,7 @@ This project uses a two-layer accessibility testing strategy in `tests/accessibi
 1. **axe-core scans** on every page as a foundation, scoped to WCAG 2.2 Level AA.
 2. **Playwright assertions** on top for things axe cannot catch: accessible names on interactive elements, landmark structure, heading hierarchy, `aria-current` navigation state, `aria-live` regions, and `lang` attribute.
 
-When adding new pages or interactive components, add both layers. For detailed testing patterns including shadow DOM caveats, dark mode scanning, and helper functions, see the `writing-a11y-tests` OpenCode skill in `.opencode/skills/writing-a11y-tests/SKILL.md`.
+When adding new pages or interactive components, add both layers. For detailed testing patterns including shadow DOM caveats, dark mode scanning, and helper functions, see the `writing-a11y-tests` skill in `.agents/skills/writing-a11y-tests/SKILL.md`.
 
 ## GROQ Query Projections
 
