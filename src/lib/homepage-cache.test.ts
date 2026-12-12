@@ -69,7 +69,7 @@ async function renderPage(path = '/'): Promise<Response> {
   const listingPage =
     path === '/'
       ? 'index'
-      : path === '/topics'
+      : /^\/topics\/?$/.test(path)
         ? 'topics/index'
         : 'past-events';
   const page = await server.ssrLoadModule(
@@ -248,16 +248,20 @@ describe('Topic CDN caching', () => {
     description: 'Fixture topic description',
   };
 
-  it('caches the topics index at the edge but keeps browser caching private', async () => {
-    topics.mockResolvedValue([{ ...topic, eventCount: 0 }]);
+  it.each(['/topics', '/topics/'])(
+    'caches %s at the edge but keeps browser caching private',
+    async (path) => {
+      topics.mockResolvedValue([{ ...topic, eventCount: 0 }]);
 
-    const response = await renderPage('/topics');
+      const response = await renderPage(path);
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get(netlifyCache)).toBe('public, s-maxage=60');
-    expect(response.headers.get('Cache-Control')).toBe(browserCache);
-    expect(await response.text()).toContain(topic.name);
-  });
+      expect(response.status).toBe(200);
+      expect(response.headers.get(netlifyCache)).toBe('public, s-maxage=60');
+      expect(response.headers.get('Cache-Control')).toBe(browserCache);
+      expect(topics).toHaveBeenCalledOnce();
+      expect(await response.text()).toContain(topic.name);
+    }
+  );
 
   it('caches found topic HTML at the edge but keeps browser caching private', async () => {
     topicBySlug.mockResolvedValue({ ...topic, events: [] });
