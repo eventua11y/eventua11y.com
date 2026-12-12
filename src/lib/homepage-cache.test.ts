@@ -19,6 +19,8 @@ const browserCache = 'private, max-age=300, stale-while-revalidate=60';
 const events = vi.fn();
 const books = vi.fn();
 const eventBySlug = vi.fn<(slug: string) => Promise<Event | null>>();
+const topics = vi.fn();
+const topicBySlug = vi.fn();
 let server: Awaited<ReturnType<typeof createViteServer>>;
 
 beforeAll(async () => {
@@ -30,9 +32,10 @@ beforeAll(async () => {
         name: 'mock-sanity-reads',
         transform(_, id) {
           if (id.endsWith('/src/lib/sanity.ts')) {
-            return `export let getEvents, getBooks, getEventBySlug;
-            export function setReads(events, books, eventBySlug) {
+            return `export let getEvents, getBooks, getEventBySlug, getTopics, getTopicBySlug;
+            export function setReads(events, books, eventBySlug, topics, topicBySlug) {
               getEvents = events; getBooks = books; getEventBySlug = eventBySlug;
+              getTopics = topics; getTopicBySlug = topicBySlug;
             }`;
           }
         },
@@ -49,7 +52,7 @@ beforeAll(async () => {
   })) as Vite.InlineConfig;
   server = await createViteServer({ ...config, configFile: false });
   const sanity = await server.ssrLoadModule('/src/lib/sanity.ts');
-  sanity.setReads(events, books, eventBySlug);
+  sanity.setReads(events, books, eventBySlug, topics, topicBySlug);
 });
 
 afterAll(() => server?.close());
@@ -57,13 +60,22 @@ beforeEach(() => {
   events.mockReset().mockResolvedValue({ future: [], past: [] });
   books.mockReset().mockResolvedValue([]);
   eventBySlug.mockReset().mockResolvedValue(null);
+  topics.mockReset().mockResolvedValue([]);
+  topicBySlug.mockReset().mockResolvedValue(null);
 });
 
 async function renderPage(path = '/'): Promise<Response> {
-  const slug = path.match(/^\/events\/([^/]+)\/?$/)?.[1];
-  const listingPage = path === '/' ? 'index' : 'past-events';
+  const [, section, slug] = path.match(/^\/(events|topics)\/([^/]+)\/?$/) ?? [];
+  const listingPage =
+    path === '/'
+      ? 'index'
+      : path === '/topics'
+        ? 'topics/index'
+        : 'past-events';
   const page = await server.ssrLoadModule(
-    slug ? '/src/pages/events/[slug].astro' : `/src/pages/${listingPage}.astro`
+    slug
+      ? `/src/pages/${section}/[slug].astro`
+      : `/src/pages/${listingPage}.astro`
   );
   const { onRequest } = await server.ssrLoadModule('/src/middleware.ts');
   const container = await AstroContainer.create({
@@ -225,5 +237,46 @@ describe('Event detail CDN caching', () => {
     eventBySlug.mockRejectedValue(error);
 
     await expect(renderPage('/events/detail-event')).rejects.toBe(error);
+  });
+});
+
+describe('Topic CDN caching', () => {
+  const topic = {
+    _id: 'topic',
+    name: 'Fixture topic',
+    slug: { current: 'fixture-topic' },
+    description: 'Fixture topic description',
+  };
+
+  it('caches the topics index at the edge but keeps browser caching private', async () => {
+    topics.mockResolvedValue([{ ...topic, eventCount: 0 }]);
+
+    const response = await renderPage('/topics');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get(netlifyCache)).toBe('public, s-maxage=60');
+    expect(response.headers.get('Cache-Control')).toBe(browserCache);
+    expect(await response.text()).toContain(topic.name);
+  });
+
+  it('caches found topic HTML at the edge but keeps browser caching private', async () => {
+    topicBySlug.mockResolvedValue({ ...topic, events: [] });
+
+    const response = await renderPage('/topics/fixture-topic');
+
+    expect(topicBySlug).toHaveBeenCalledExactlyOnceWith('fixture-topic');
+    expect(response.status).toBe(200);
+    expect(response.headers.get(netlifyCache)).toBe('public, s-maxage=60');
+    expect(response.headers.get('Cache-Control')).toBe(browserCache);
+    expect(await response.text()).toMatch(/<h1\b[^>]*>Fixture topic<\/h1>/);
+  });
+
+  it('renders the actual 404 page for an unknown topic without CDN caching', async () => {
+    const response = await renderPage('/topics/missing-topic');
+
+    expect(topicBySlug).toHaveBeenCalledExactlyOnceWith('missing-topic');
+    expect(response.status).toBe(404);
+    expect(response.headers.get(netlifyCache)).toBeNull();
+    expect(await response.text()).toContain('<h1>Page not found</h1>');
   });
 });
