@@ -53,7 +53,7 @@ jobs:
 
       # Gates only what the PR changes: pre-existing findings are reported but
       # do not fail the job. The CLI version comes from package.json.
-      - uses: fallow-rs/fallow@v3
+      - uses: fallow-rs/fallow@v4
         with:
           command: audit
 
