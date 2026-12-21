@@ -161,8 +161,7 @@ onUnmounted(removeArrowListeners);
   >
     <abbr class="timezone-trigger__label" :title="abbreviationTitle">{{
       abbreviation
-    }}</abbr
-    ><span class="sr-only">: Show in your timezone</span>
+    }}</abbr><span class="sr-only">: Show in your timezone</span>
     <wa-icon
       name="square-question"
       class="text-muted"
