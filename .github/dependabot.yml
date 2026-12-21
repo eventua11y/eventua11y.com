@@ -13,3 +13,6 @@ updates:
     directory: '/'
     schedule:
       interval: 'daily'
+    ignore:
+      # Update this runtime together with the compiler: gh aw compile event-freshness
+      - dependency-name: 'github/gh-aw-actions/setup'
