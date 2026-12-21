@@ -80,7 +80,7 @@
     "@astrojs/netlify": "^8.2.12",
     "@astrojs/vue": "^7.1.6",
     "@awesome.me/webawesome": "^3.15.0",
-    "@sanity/client": "^8.9.0",
+    "@sanity/client": "^8.18.0",
     "astro-portabletext": "^1.0.1",
     "dayjs": "^1.11.23",
     "posthog-js": "^1.456.0",
