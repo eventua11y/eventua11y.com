@@ -2,8 +2,8 @@
   <div class="event__dates">
     <!-- Human-readable date range with machine-readable <time> elements -->
     <span class="event__dateRange">
-      <time :datetime="machineStart">{{ formattedRange[0] }}</time
-      ><template v-if="formattedRange[1]"
+      <time :datetime="machineStart">{{ formattedRange[0] }}</time><template
+        v-if="formattedRange[1]"
         ><span aria-hidden="true"> &ndash; </span
         ><span class="sr-only">until</span></template
       ><span class="event__time-tz"
