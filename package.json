@@ -54,7 +54,7 @@
     "@eslint/js": "^10.0.1",
     "@mattobee/chocks": "^0.8.0",
     "@playwright/test": "^1.65.1",
-    "@portabletext/types": "^4.0.2",
+    "@portabletext/types": "^4.0.3",
     "@posthog/cli": "^0.20.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
